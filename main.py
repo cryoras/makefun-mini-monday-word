@@ -20,7 +20,7 @@ ENTRY_TEXT = "Renday"
 
 def validate_entry(text: str) -> bytes:
     """Validate the gate and single-word requirement before any file write."""
-    # The gate counts characters, not the number of UTF-8 bytes.
+    # The 1–20 limit counts Unicode code points, not encoded UTF-8 bytes.
     if not 1 <= len(text) <= 20:
         raise ValueError(f"Entry must contain 1 to 20 characters; got {len(text)}.")
     # A string containing only whitespace is not an eligible entry.
