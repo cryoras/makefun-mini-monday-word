@@ -20,13 +20,25 @@ ENTRY_TEXT = "Renday"
 
 def validate_entry(text: str) -> bytes:
     """Validate the gate and single-word requirement before any file write."""
+    # The gate counts characters, not the number of UTF-8 bytes.
     if not 1 <= len(text) <= 20:
-        raise ValueError("Entry must contain 1 to 20 characters.")
+        raise ValueError(f"Entry must contain 1 to 20 characters; got {len(text)}.")
+    # A string containing only whitespace is not an eligible entry.
     if not text.strip():
         raise ValueError("Entry must not consist only of whitespace.")
-    payload = text.encode("utf-8", errors="strict")
-    if any(character.isspace() for character in text) or not text.isalpha():
-        raise ValueError("Entry must be exactly one alphabetic word.")
+    # Reject text that cannot be represented as valid UTF-8 before writing.
+    try:
+        payload = text.encode("utf-8", errors="strict")
+    except UnicodeEncodeError as exc:
+        raise ValueError(
+            "Entry must be valid UTF-8; unpaired surrogates are not allowed."
+        ) from exc
+    # The single-word requirement excludes all whitespace, including newlines.
+    if any(character.isspace() for character in text):
+        raise ValueError("Entry must be one word with no spaces or other whitespace.")
+    # This entry uses letters only to exclude punctuation and numeric tokens.
+    if not text.isalpha():
+        raise ValueError("Entry must contain letters only.")
     return payload
 
 
