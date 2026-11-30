@@ -38,7 +38,7 @@ def validate_entry(text: str) -> bytes:
         raise ValueError("Entry must be one word with no spaces or other whitespace.")
     # This entry uses letters only to exclude punctuation and numeric tokens.
     if not text.isalpha():
-        raise ValueError("Entry must contain letters only.")
+        raise ValueError("Entry must contain letters only; no digits or punctuation.")
     return payload
 
 
